@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S. · 纯享版</title>
+<style>
+:root{color-scheme:dark;font-family:'Segoe UI','Microsoft YaHei UI',sans-serif;color:#def4f6;background:#060e14}*{box-sizing:border-box}body{margin:0}main{max-width:1400px;margin:5vh auto;padding:0 24px}header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #315766;padding-bottom:13px;gap:1em}h1{font-size:clamp(22px,3vw,34px);letter-spacing:.08em;font-weight:500;margin:0}header span,small{font:13px Consolas,monospace;color:#86b5c1}section{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;margin-top:24px}video{width:100%;aspect-ratio:16/9;display:block;background:black;border:1px solid #315766}h2{font-size:18px;font-weight:500}ol{margin:0;padding:0;list-style:none;display:grid;gap:6px;align-content:start}button{width:100%;font:inherit;padding:.64em .9em;text-align:left;color:#c7e7e9;background:#0d1e27;border:1px solid #27424e;cursor:pointer}button:hover,button[aria-current="true"]{border-color:#80dbeb;background:#10353e;color:#eafcfd}button small{margin-right:.8em}a{color:#a6e3eb}@media(max-width:850px){section{grid-template-columns:1fr}ol{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+</style>
+</head>
+<body><main><header><h1>J.A.R.V.I.S. · 纯享版</h1><span>3840 × 2160 / 60 fps</span></header>
+<section><div><video id="player" controls playsinline preload="metadata"></video><h2 id="title"></h2><a id="direct">打开本段 MP4</a></div><ol id="playlist" aria-label="11 段纯享视频"></ol></section></main>
+<script>
+const clips=[
+ ['01-ignition','反应堆点火'],['02-crossing-awakening','白光穿越与星云唤醒'],
+ ['03-stark','史塔克工业简报'],['04-reactor','反应堆'],['05-thermal','温度遥测'],['06-log','启动日志'],
+ ['07-radar','近距雷达'],['08-heading','航向'],['09-comms','通信'],['10-link','工作台连接'],['11-workspace-handoff','战甲 HUD 与工作台交接'],
+];
+const player=document.getElementById('player'),list=document.getElementById('playlist'),title=document.getElementById('title'),direct=document.getElementById('direct');
+const buttons=clips.map(([file,label],index)=>{
+ const row=document.createElement('li'),button=document.createElement('button'),number=document.createElement('small');
+ number.textContent=file.slice(0,2);button.append(number,label);button.onclick=()=>select(index,true);row.append(button);list.append(row);return button;
+});
+function select(index,play){
+ const [name,label]=clips[index];
+ buttons.forEach((button,i)=>button.setAttribute('aria-current',String(i===index)));
+ player.src=name+'.mp4';direct.href=player.src;title.textContent=label;
+ if(play)player.play().catch(()=>{});
+}
+select(0,false);
+</script></body></html>

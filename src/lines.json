@@ -1,0 +1,13 @@
+{
+  "greeting": ["k1deler"],
+  "awake": [],
+  "stark": ["史塔克工业简报。贾维斯已上线，随时为您效劳。", "Stark Industries briefing. Jarvis is online and at your service."],
+  "reactor": ["方舟反应堆稳定。功率维持在百分之九十八。", "Arc reactor stable. Output holding at ninety-eight percent."],
+  "thermal": ["温度遥测正常。冷却回路维持在三十六点八度。", "Thermal telemetry nominal. Coolant holding at thirty-six point eight degrees."],
+  "log": ["启动检查完成。八个子系统均通过检测。", "Boot checks complete. All eight subsystems passed diagnostics."],
+  "radar": ["近距雷达在线。附近空域净空。", "Proximity radar online. The surrounding airspace is clear."],
+  "heading": ["航向零七二度。惯性参考已锁定。", "Heading zero seven two. Inertial reference locked."],
+  "comms": ["通信链路已建立。语音频道清晰。", "Communications link established. Voice channel is clear."],
+  "link": ["工作台连接已就绪。请确认以移交控制权。", "Workspace link ready. Confirm to transfer control."],
+  "enter": ["正在打开 Codex 工作台。接下来交给你了，k1deler。", "Opening the Codex workspace. It’s all yours, k1deler."]
+}

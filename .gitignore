@@ -1,0 +1,12 @@
+/app.js
+/JARVIS.exe
+/runtime/
+/node_modules/
+/dist/
+/video/*.mp4
+/video/.*.wav
+*.blend1
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

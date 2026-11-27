@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: data:; script-src 'self' file:; style-src 'self' file:; media-src 'self' file: data:; img-src 'self' file: data:; connect-src 'self' file:; object-src 'none'"
+    />
+    <title>J.A.R.V.I.S. / Stark Industries</title>
+    <link rel="icon" href="media/codex.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="cinematic.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body data-phase="preview">
+    <main id="system" aria-label="J.A.R.V.I.S. Codex 启动界面">
+      <div class="field" aria-hidden="true"></div>
+      <div id="reactor" aria-hidden="true"></div>
+      <canvas id="space" aria-hidden="true"></canvas>
+      <div id="hud" aria-hidden="true">
+        <div id="scan"></div>
+        <div class="visor-title">J.A.R.V.I.S. / VISOR</div>
+        <div class="visor-heading">
+          024　　036　　048　　060　　<span>072</span>　　084
+        </div>
+        <div class="visor-readout visor-armor">
+          <b>ARMOUR / OPTICAL SCAN</b><span>MK III · INTEGRITY 100%</span>
+        </div>
+        <div class="visor-readout visor-bus">
+          <b>SUIT BUS / 09</b>
+          <dl>
+            <dt>ARC</dt>
+            <dd>98%</dd>
+            <dt>OPT</dt>
+            <dd>SYNC</dd>
+            <dt>COM</dt>
+            <dd>LIVE</dd>
+            <dt>LINK</dt>
+            <dd>LOCAL</dd>
+          </dl>
+        </div>
+        <div class="visor-readout visor-power">
+          <b>ARC POWER / DISTRIBUTION</b>
+          <dl>
+            <dt>CORE</dt>
+            <dd>98%</dd>
+            <dt>OPT</dt>
+            <dd>86%</dd>
+            <dt>IMU</dt>
+            <dd>74%</dd>
+            <dt>AUX</dt>
+            <dd>41%</dd>
+          </dl>
+        </div>
+        <div class="visor-readout visor-comms">
+          <b>COMMS / SPECTRUM</b><span>48 kHz</span>
+        </div>
+        <div class="visor-readout visor-echo">
+          <b>ECHO REGISTER</b>
+          <dl>
+            <dt>A01</dt>
+            <dd>024 M</dd>
+            <dt>A02</dt>
+            <dd>053 M</dd>
+            <dt>A03</dt>
+            <dd>071 M</dd>
+          </dl>
+        </div>
+        <div class="visor-readout visor-phase">
+          <b>PHASE / I–Q</b><span>Δφ 0.12</span>
+        </div>
+        <div class="visor-readout visor-terrain">
+          <b>TERRAIN / OPTICAL FEED</b><span>FRAME LOCK</span>
+        </div>
+        <div class="visor-readout visor-thermal">
+          <b>THERMAL / LOOP A</b><span>36.8 °C</span>
+        </div>
+        <div class="visor-range">ORBITAL RANGE</div>
+      </div>
+      <div id="shell">
+        <header class="statusbar" aria-label="系统状态">
+          <div class="status-cell">
+            <small>STARK INDUSTRIES</small><b>J.A.R.V.I.S. / LOCAL</b>
+          </div>
+          <div class="status-cell">
+            <small>PROJECTION</small><b>HOLOGRAM 01</b>
+          </div>
+          <div class="status-cell">
+            <small>SCAN SECTOR</small><b>N / E · 072°</b>
+          </div>
+          <div class="status-cell">
+            <small>VOICE CARRIER</small><b>CH 01 / OPTICAL</b>
+          </div>
+          <div class="status-cell state-cell">
+            <small>WORKSPACE LINK</small><b id="state-text">SYSTEM ONLINE</b>
+          </div>
+        </header>
+        <div class="ruler top-ruler" aria-hidden="true"></div>
+        <div class="ruler bottom-ruler" aria-hidden="true"></div>
+        <div class="rails" aria-hidden="true">
+          <div></div>
+          <div></div>
+        </div>
+        <div id="reticle" aria-hidden="true">
+          <div class="orbit orbit-out"></div>
+          <div class="orbit orbit-ticks"></div>
+          <div class="orbit orbit-in"></div>
+          <span class="reticle-point point-n"></span
+          ><span class="reticle-point point-s"></span
+          ><span class="reticle-point point-w"></span
+          ><span class="reticle-point point-e"></span>
+          <span class="coord coord-top">NEURAL FIELD</span
+          ><span class="coord coord-left">−Z</span
+          ><span class="coord coord-right">+Z</span>
+          <span class="notch notch-a"></span><span class="notch notch-b"></span
+          ><span class="notch notch-c"></span
+          ><span class="notch notch-d"></span>
+        </div>
+        <div id="panel-bank" aria-label="贾维斯点读模块">
+          <div id="left-panels" class="panel-column"></div>
+          <div id="right-panels" class="panel-column"></div>
+        </div>
+        <div id="ignition-diagnostics" aria-hidden="true"></div>
+        <div class="reactor-sight" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div id="reactor-label"><span></span>STARK INDUSTRIES<span></span></div>
+        <footer class="controls">
+          <div class="control-side">
+            <button id="replay" type="button">
+              <span aria-hidden="true">↻</span>
+              <span id="replay-label">重播启动</span></button
+            ><button id="skip" type="button"><kbd>ESC</kbd> &nbsp;跳过</button>
+          </div>
+          <button id="enter" type="button">
+            <img src="media/codex.png" alt="Codex" /><span>ENTER WORKSPACE</span
+            ><span class="arrow" aria-hidden="true">↗</span>
+          </button>
+          <div class="control-side control-right">
+            <span id="gestures">拖动旋转 <i></i> 滚轮缩放</span>
+          </div>
+        </footer>
+      </div>
+      <canvas id="charts" aria-hidden="true"></canvas>
+      <div id="flash" aria-hidden="true"></div>
+      <div id="subtitle" aria-live="off"><span></span><span></span></div>
+      <div id="pointer" aria-hidden="true"></div>
+      <aside id="handoff" hidden>
+        <div class="loader" aria-hidden="true"></div>
+        <p id="message" role="status"></p>
+        <button id="retry" type="button" hidden>重试连接</button>
+        <button id="exit" type="button" hidden>退出启动器</button>
+      </aside>
+      <noscript>此预览需要启用 JavaScript 和 WebGL 2。</noscript>
+    </main>
+  </body>
+</html>

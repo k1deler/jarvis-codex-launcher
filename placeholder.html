@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>J.A.R.V.I.S. · 窗口交接验证</title>
+<style>body{margin:0;height:100vh;display:grid;place-content:center;background:#030708;color:#9be9f2;font:18px system-ui;text-align:center}button{padding:12px;color:inherit;background:#10282d;border:1px solid #54919b;cursor:pointer}</style>
+<h1>Codex 窗口交接</h1><p id="status">正在查找 Codex…</p><button id="go">交还焦点 · Esc</button><button id="retry" hidden>重试</button>
+<script>
+const status=document.getElementById('status'),retry=document.getElementById('retry');
+let ready=false,pending=false;
+function update(data){ready=data?.status==='ready';const waiting=!data||data.status==='loading';status.textContent=ready?'官方 Codex 窗口已就绪':waiting?'正在等待官方 Codex…':data.status;retry.hidden=ready||waiting;if(ready&&pending)window.codexBridge.handoff();}
+function enter(){pending=true;if(ready)window.codexBridge.handoff();}
+document.getElementById('go').onclick=enter;retry.onclick=()=>window.codexBridge.retry();
+window.addEventListener('keydown',event=>{if(event.key==='Escape')enter();});
+window.codexBridge.subscribe(update);window.codexBridge.state().then(update);
+</script></html>
