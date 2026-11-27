@@ -17,7 +17,7 @@ app.setName("JARVIS Launcher");
 if (!app.commandLine.hasSwitch("user-data-dir"))
   app.setPath("userData", path.join(app.getPath("appData"), "JARVIS Launcher"));
 
-async function desktop(action, handle = 0) {
+async function desktop(action, handle = 0, timeout = 28000) {
   const { stdout } = await exec(
     "powershell.exe",
     [
@@ -32,7 +32,7 @@ async function desktop(action, handle = 0) {
       "-Handle",
       String(handle),
     ],
-    { windowsHide: true, timeout: 28000 },
+    { windowsHide: true, timeout },
   );
   return JSON.parse(stdout.trim().split(/\r?\n/).at(-1));
 }
@@ -73,6 +73,36 @@ ipcMain.handle("bridge-retry", () => {
   return target;
 });
 ipcMain.handle("bridge-exit", () => app.quit());
+ipcMain.handle("bridge-measure-logo", async () => {
+  const ready = target;
+  if (ready?.status !== "ready") return;
+  try {
+    const { logoRect } = await desktop("measure", ready.handle, 3200);
+    if (target !== ready || !window || window.isDestroyed() || !logoRect)
+      return;
+    const icon = screen.screenToDipRect(null, {
+      x: Math.round(logoRect.x),
+      y: Math.round(logoRect.y),
+      width: Math.round(logoRect.width),
+      height: Math.round(logoRect.height),
+    });
+    const content = window.getContentBounds();
+    const x = (icon.x + icon.width / 2 - content.x) / content.width;
+    const y = (icon.y + icon.height / 2 - content.y) / content.height;
+    if (x > 0 && x < 1 && y > 0 && y < 1) {
+      report({
+        ...ready,
+        logo: {
+          x,
+          y,
+          diameter: Math.max(icon.width, icon.height) / content.height,
+        },
+      });
+    }
+  } catch {
+    // The handoff can proceed without a measurable workspace logo.
+  }
+});
 ipcMain.handle("bridge-handoff", async () => {
   if (fading || target?.status !== "ready") return false;
   fading = true;

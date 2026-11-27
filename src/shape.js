@@ -34,6 +34,18 @@ export function buildParticles(mask, count = 34700, seed = 417) {
   const positions = new Float32Array(count * 3);
   const targets = new Float32Array(count * 3);
   const seeds = new Float32Array(count * 4);
+  const columns = mask.map(([u]) => u);
+  const rows = mask.map(([, v]) => v);
+  const pixelsPerUnit = 83;
+  const minU = Math.min(...columns),
+    maxU = Math.max(...columns) + 1;
+  const minV = Math.min(...rows),
+    maxV = Math.max(...rows) + 1;
+  const targetExtent = Math.max(maxU - minU, maxV - minV) / pixelsPerUnit;
+  const targetCenter = [
+    ((minU + maxU) / 2 - 64) / pixelsPerUnit,
+    (64 - (minV + maxV) / 2) / pixelsPerUnit,
+  ];
   for (let i = 0; i < count; i++) {
     const x = i * 3,
       k = i * 4,
@@ -41,8 +53,8 @@ export function buildParticles(mask, count = 34700, seed = 417) {
     const [u, v] = mask[Math.floor(rand() * mask.length)];
     targets.set(
       [
-        (u + rand() - 64) / 83,
-        (64 - v - rand()) / 83,
+        (u + rand() - 64) / pixelsPerUnit,
+        (64 - v - rand()) / pixelsPerUnit,
         (rand() + rand() - 1) * 0.12,
       ],
       x,
@@ -78,5 +90,5 @@ export function buildParticles(mask, count = 34700, seed = 417) {
     seeds[k + 1] = rand();
     seeds[k + 2] = rand();
   }
-  return { positions, seeds, targets };
+  return { positions, seeds, targets, targetExtent, targetCenter };
 }

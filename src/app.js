@@ -32,7 +32,8 @@ let fired = new Set(),
   bridgeState = { status: "loading" },
   handoffRequest = false;
 let visualError;
-for (const button of [...buttons, $("enter"), $("replay")]) button.disabled = true;
+for (const button of [...buttons, $("enter"), $("replay")])
+  button.disabled = true;
 if (launcher) {
   document.body.dataset.phase = "boot";
   $("shell").style.opacity = 0;
@@ -76,6 +77,7 @@ function brief(id) {
 }
 function skip() {
   if (launcher) {
+    bridgeState = { ...bridgeState, logo: null };
     change("handoff");
     requestHandoff();
   } else change("preview");
@@ -84,6 +86,8 @@ function enter() {
   if (!["preview", "system"].includes(mode)) return;
   void voice.unlock();
   change("enter");
+  bridgeState = { ...bridgeState, logo: null };
+  void bridge?.measureLogo?.().catch(() => {});
   voice.play("enter", 0);
 }
 $("replay").onclick = () => {
@@ -106,6 +110,12 @@ window.addEventListener("keydown", (event) => {
 });
 function updateBridge(value) {
   if (!value) return;
+  if (
+    !exporting &&
+    value.logo &&
+    (mode !== "enter" || performance.now() / 1000 - start > 1.5)
+  )
+    return;
   bridgeState = value;
   if (mode === "handoff") requestHandoff();
 }
@@ -171,22 +181,6 @@ function pointerPosition(target, t, click) {
   $("pointer").style.transform =
     `scale(${1 - 0.27 * ease(click - 0.09, click, t) * (1 - ease(click, click + 0.15, t))})`;
 }
-function align() {
-  if (!bridgeState.rect) return { x: 0, y: 0 };
-  const [left, top, right, bottom] = bridgeState.rect;
-  const [anchorX, anchorY] = bridgeState.anchor ?? [
-    (left + right) / 2,
-    (top + bottom) / 2,
-  ];
-  const x = ((anchorX - window.screenX - innerWidth / 2) / innerHeight) * 5.99;
-  const y =
-    (-(anchorY - window.screenY - innerHeight / 2) / innerHeight) * 5.99;
-  return {
-    x: Math.max(-2.2, Math.min(2.2, x)),
-    y: Math.max(-1.3, Math.min(1.3, y)),
-  };
-}
-
 function frame(scene, t, dt = 1 / 60, exact = false, segment = "") {
   let phase = "preview",
     panels = buttons.map(() => 1),
@@ -206,7 +200,7 @@ function frame(scene, t, dt = 1 / 60, exact = false, segment = "") {
     cue,
     selection = active,
     panelReady = false,
-    offset = { x: 0, y: 0 };
+    handoffLogo = null;
   fade($("reactor"), 0);
   $("pointer").style.display = "none";
   status("SYSTEM ONLINE");
@@ -283,13 +277,13 @@ function frame(scene, t, dt = 1 / 60, exact = false, segment = "") {
     reticle = fadeShell;
     dispersion = 0.83 * Math.sin(Math.PI * ease(0.08, 2.17, age));
     lock = ease(1.5, 3.6, age);
-    const target = align();
-    offset = { x: target.x * lock, y: target.y * lock };
+    handoffLogo = bridgeState.logo ?? null;
     hud = ease(0.49, 1.49, age);
     if (exact) {
       hud *= 1 - 0.87 * ease(4.31, 5.43, age);
       amount *= 1 - 0.85 * ease(4.56, 5.43, age);
     }
+    if (bridge && !exact && !handoffLogo) amount *= 1 - ease(3.68, 4.32, age);
     if (age > 0.92) phase = "hud";
     else if (age >= 0) phase = "system";
     status("CONTROL TRANSFER");
@@ -303,7 +297,8 @@ function frame(scene, t, dt = 1 / 60, exact = false, segment = "") {
     field = true;
     hud = 1;
     lock = 1;
-    offset = align();
+    handoffLogo = bridgeState.logo ?? null;
+    amount = handoffLogo ? 1 : 0;
     status("CONTROL TRANSFER");
   }
   if (document.body.dataset.phase !== phase) {
@@ -358,8 +353,7 @@ function frame(scene, t, dt = 1 / 60, exact = false, segment = "") {
     visible: field,
     amount,
     exact,
-    alignX: offset.x,
-    alignY: offset.y,
+    handoffLogo,
   });
   charts?.draw(
     opticalTime,

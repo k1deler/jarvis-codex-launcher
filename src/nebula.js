@@ -5,7 +5,8 @@ import codexImage from "../media/codex.png";
 const vertex = `
 attribute vec4 seed;
 attribute vec3 target;
-uniform float time, energy, opening, disperse, logoOnly, px, amount;
+uniform float time, energy, opening, disperse, logoOnly, px, amount, logoScale;
+uniform vec2 logoCenter;
 varying vec3 color;
 varying float alpha;
 float wave(float x){return sin(x)*.5+.5;}
@@ -30,7 +31,7 @@ void main(){
     alpha=(.18+seed.w*1.11+rim*.66)*flicker*limb*face*(.46+seed.z*.54);
     alpha*=1.+energy*1.42+rare*.55;
     float retained=step(seed.x,.46);
-    q=mix(q,target,logoOnly);
+    q=mix(q,(target-vec3(logoCenter,0.))*logoScale,logoOnly);
     alpha=mix(alpha,retained*(.33+seed.z*.55),logoOnly);
     alpha*=(1.-disperse*.56)*amount;
   }else{
@@ -107,12 +108,17 @@ export class Nebula {
   }
   async init() {
     const mask = await iconMask(codexImage);
-    this.logo = this.make(buildParticles(mask), vertex, {
+    const particles = buildParticles(mask);
+    this.targetExtent = particles.targetExtent;
+    this.targetCenter = new THREE.Vector2(...particles.targetCenter);
+    this.logo = this.make(particles, vertex, {
       time: 0,
       energy: 0,
       opening: 0,
       disperse: 0,
       logoOnly: 0,
+      logoScale: 1,
+      logoCenter: new THREE.Vector2(),
       amount: 1,
       px: 1,
     });
@@ -230,6 +236,7 @@ export class Nebula {
       visible,
       exact,
       amount,
+      handoffLogo,
     } = state;
     this.interactive = interactive;
     this.logo.visible = visible;
@@ -247,15 +254,33 @@ export class Nebula {
     );
     const zoom = interactive && !exact ? this.zoom : 1;
     this.camera.position.z = 8.7 / zoom + (this.camera.aspect < 0.88 ? 3.1 : 0);
-    this.logo.position.y = this.camera.aspect < 0.88 ? 1.46 : 0;
-    this.logo.position.x = state.alignX || 0;
-    this.logo.position.y += state.alignY || 0;
+    const baseY = this.camera.aspect < 0.88 ? 1.46 : 0;
+    let logoScale = 1;
+    this.logo.position.set(0, baseY, 0);
+    const logoCenter = this.logo.material.uniforms.logoCenter.value;
+    logoCenter.set(0, 0);
+    if (handoffLogo) {
+      const height =
+        2 *
+        this.camera.position.z *
+        Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+      this.logo.position.x =
+        (handoffLogo.x - 0.5) * height * this.camera.aspect * logoOnly;
+      this.logo.position.y = THREE.MathUtils.lerp(
+        baseY,
+        (0.5 - handoffLogo.y) * height,
+        logoOnly,
+      );
+      logoScale = (handoffLogo.diameter * height) / this.targetExtent;
+      logoCenter.copy(this.targetCenter);
+    }
     for (const [key, value] of Object.entries({
       time: t,
       energy,
       opening,
       disperse,
       logoOnly,
+      logoScale,
       amount,
       px: this.px * this.renderer.getPixelRatio(),
     }))
