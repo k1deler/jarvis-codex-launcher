@@ -6,7 +6,7 @@
 
 ## 下载与运行
 
-1. 下载 Windows x64 便携包，解压整个目录，再双击 `JARVIS.exe`。[Windows 便携包](https://github.com/k1deler/jarvis-codex-launcher/releases/download/v1.0.0/JARVIS-Windows-x64-v1.0.0.zip)
+1. 下载 Windows x64 便携包，解压整个目录，再双击 `JARVIS.exe`。[最新 Windows 便携包](https://github.com/k1deler/jarvis-codex-launcher/releases/latest)
 2. 星云唤醒后，可拖动旋转、滚轮缩放，或点击八块电子屏听简报。点击 `ENTER WORKSPACE` 经战甲 HUD 进入本机官方 Codex，也可以按 `Esc` 跳过演出。窗口交接需要本机安装官方 Codex 桌面客户端。
 3. 用支持 WebGL 2 的浏览器打开便携包内的 `preview.html` 可离线体验。点「重播启动」观看完整开场。浏览器版播放至 HUD 后返回预览。
 

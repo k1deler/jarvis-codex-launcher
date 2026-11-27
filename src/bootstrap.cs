@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("J.A.R.V.I.S. Launcher")]
 [assembly: AssemblyDescription("Windows Codex launcher")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 
 internal static class Bootstrap
 {
